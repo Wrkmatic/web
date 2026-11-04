@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 
+import { seoPages, seoPosts } from '../../seo';
+
 const NAV_LINKS = [
   { label: 'Services', to: '/services' },
   { label: 'Demos',    to: '/demos'    },
@@ -48,6 +50,16 @@ const Footer = () => (
         </div>
 
       </div>
+
+      {/* Every page the SEO team published, linked from every page, so Google can reach them. */}
+      {seoPages.length > 0 || seoPosts.length > 0 ? (
+        <nav className="footer__explore" aria-label="More from Wrkmatic">
+          {seoPages.map((p) => (
+            <Link key={p.path} to={p.path} className="footer__link">{p.title}</Link>
+          ))}
+          {seoPosts.length > 0 ? <Link to="/blog" className="footer__link">Blog</Link> : null}
+        </nav>
+      ) : null}
 
       {/* Legal bar */}
       <p className="footer__legal">

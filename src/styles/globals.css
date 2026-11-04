@@ -301,6 +301,13 @@ button { cursor: pointer; border: none; background: none; font: inherit; }
 }
 .footer__contact-row a { color: var(--text-muted); transition: color var(--transition-fast); }
 .footer__contact-row a:hover { color: var(--text-light); }
+.footer__explore {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.5rem;
+  padding-block: 2rem;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+}
 .footer__legal {
   text-align: center;
   font-size: var(--text-small);
