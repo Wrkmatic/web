@@ -1,6 +1,7 @@
 import EndCard from '../components/EndCard';
 import PageHead from '../components/PageHead';
-import { headingFor } from '../seo';
+import ServiceLinks from '../components/ServiceLinks';
+import { headingFor, seoPages } from '../seo';
 
 const SERVICES = [
   {
@@ -97,6 +98,13 @@ const ServicesPage = () => (
         </div>
       </section>
     ))}
+
+    {seoPages.length > 0 ? (
+      <nav className="wrap more" aria-labelledby="more">
+        <h2 id="more">Find your situation</h2>
+        <ServiceLinks />
+      </nav>
+    ) : null}
 
     <EndCard title="Not sure which service fits your situation?">
       Most clients come to us knowing something is broken but not knowing exactly what to build. That’s what the first

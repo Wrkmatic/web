@@ -221,12 +221,43 @@ async function read() {
   }
 }
 
+const COMMON = new Set('the and for your you how what when with that this from into not are can one have has does our its uk business businesses wrkmatic automation automate guide plain step'.split(' '))
+const wordsOf = (a) => new Set(`${a.slug} ${a.title} ${a.description}`.toLowerCase().match(/[a-z0-9]{3,}|ai/g)?.filter((w) => !COMMON.has(w)) ?? [])
+
+/**
+ * Two pages and two posts to read after each one: the closest in subject that
+ * its text doesn't link already, favouring those few others lead to, so no
+ * page is left without links.
+ */
+export function relatedPages(articles) {
+  const words = new Map(articles.map((a) => [a.path, wordsOf(a)]))
+  const links = new Map(articles.map((a) => [a.path, articles.filter((b) => b.bodyHtml.includes(`href="${a.path}"`)).length]))
+  const out = {}
+  for (const a of articles) {
+    const mine = words.get(a.path)
+    const pick = (kind) =>
+      articles
+        .filter((b) => b !== a && b.kind === kind && !a.bodyHtml.includes(`href="${b.path}"`))
+        .map((b) => {
+          const theirs = words.get(b.path)
+          const shared = [...mine].filter((w) => theirs.has(w)).length
+          return { path: b.path, score: shared / Math.sqrt(mine.size * theirs.size || 1) - 0.06 * links.get(b.path) }
+        })
+        .sort((x, y) => y.score - x.score || x.path.localeCompare(y.path))
+        .slice(0, 2)
+        .map((b) => b.path)
+    out[a.path] = [...pick('page'), ...pick('post')]
+    for (const p of out[a.path]) links.set(p, links.get(p) + 1)
+  }
+  return out
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const published = await read()
   writeFileSync(OUT, `${JSON.stringify(published, null, 2)}\n`)
   const brief = ({ kind, slug, path, title, description }) => ({ kind, slug, path, title, description })
   const headings = Object.fromEntries(Object.entries(published.fixes).flatMap(([path, f]) => (f.h1 ? [[path, { h1: f.h1 }]] : [])))
-  writeFileSync(INDEX, `${JSON.stringify({ fixes: headings, pages: published.pages.map(brief), posts: published.posts.map(brief) }, null, 2)}\n`)
+  writeFileSync(INDEX, `${JSON.stringify({ fixes: headings, pages: published.pages.map(brief), posts: published.posts.map(brief), related: relatedPages([...published.pages, ...published.posts]) }, null, 2)}\n`)
   const fixCount = Object.values(published.fixes).reduce(
     (n, f) => n + f.schema.length + ['title', 'description', 'h1'].filter((k) => f[k]).length,
     0,

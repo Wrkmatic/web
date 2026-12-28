@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import EndCard, { BookButton } from '../components/EndCard';
 import PageHead from '../components/PageHead';
-import { bodyOf, headingFor } from '../seo';
+import { bodyOf, headingFor, relatedTo } from '../seo';
 
 /**
  * A page or post the SEO team wrote and Victor approved. Its words were
@@ -10,6 +10,7 @@ import { bodyOf, headingFor } from '../seo';
  * (scripts/seo-published.mjs), so no raw HTML from the database gets through.
  */
 const SeoPage = ({ article, kind = 'page' }) => {
+  const related = relatedTo(article.path);
   const [body, setBody] = useState(() => bodyOf(article.path));
 
   // Only while developing, where pages are not pre-rendered.
@@ -34,6 +35,16 @@ const SeoPage = ({ article, kind = 'page' }) => {
           </div>
         </aside>
       </div>
+      {related.length > 0 ? (
+        <nav className="wrap next" aria-labelledby="next">
+          <h2 id="next">Read next</h2>
+          <ul className="posts">
+            {related.map((a) => (
+              <li key={a.path}><a className="glass" href={a.path}><h3>{a.title}</h3><p>{a.description}</p></a></li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <EndCard title="Want this built for your business?">
         Tell us what takes up your team’s time. On the first call we work out what to build, and what it would save.
       </EndCard>

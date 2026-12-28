@@ -1,5 +1,6 @@
 import { seoPages, seoPosts } from '../seo';
 import Logo from './Logo';
+import ServiceLinks from './ServiceLinks';
 
 const Footer = () => (
   <footer className="wrap foot">
@@ -12,11 +13,12 @@ const Footer = () => (
       <a href="/contact">Contact</a>
     </div>
 
-    {/* Every page the SEO team published, linked from every page, so Google can reach them. */}
+    {/* Folded for visitors, but in every page's HTML, so Google can reach every service page from anywhere. */}
     {seoPages.length > 0 ? (
-      <nav className="foot-all" aria-label="More from Wrkmatic">
-        {seoPages.map((p) => <a key={p.path} href={p.path}>{p.title}</a>)}
-      </nav>
+      <details className="foot-all">
+        <summary>Everything we do</summary>
+        <nav aria-label="Everything we do"><ServiceLinks small /></nav>
+      </details>
     ) : null}
 
     <p className="foot-legal">© {new Date().getFullYear()} Wrkmatic. All rights reserved.</p>

@@ -6,6 +6,7 @@ import Header from './components/Header';
 import BlogPage from './pages/BlogPage';
 import ContactPage from './pages/ContactPage';
 import HomePage from './pages/HomePage';
+import NotFoundPage from './pages/NotFoundPage';
 import SeoPage from './pages/SeoPage';
 import ServicesPage from './pages/ServicesPage';
 import { startScroll } from './scroll';
@@ -38,6 +39,7 @@ export function AppRoutes() {
         ))}
         <Route path="/seo-preview/page" element={<SeoPage article={PREVIEW_ARTICLE} />} />
         <Route path="/seo-preview/post" element={<SeoPage article={PREVIEW_ARTICLE} kind="post" />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
       <Footer />
     </>

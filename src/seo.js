@@ -22,6 +22,10 @@ export function headingFor(path, own) {
 export const seoPages = published.pages
 export const seoPosts = published.posts
 
+const byPath = new Map([...seoPages, ...seoPosts].map((a) => [a.path, a]))
+/** What to read next: the closest pages and posts (scripts/seo-published.mjs picks them). */
+export const relatedTo = (path) => (published.related?.[path] ?? []).map((p) => byPath.get(p)).filter(Boolean)
+
 let bodies = null
 /** The pre-render hands over every article's words (src/entry-server.jsx). */
 export function setBodies(map) {

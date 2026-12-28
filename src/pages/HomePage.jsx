@@ -7,7 +7,7 @@ import { headingFor } from '../seo';
 import { MARK_CENTRE } from '../shapes';
 
 const HEADING = headingFor('/', null) ?? (
-  <><span>We automate</span> <span>the busywork.</span></>
+  <><small>Business automation agency</small> <span>We automate</span> <span>the busywork.</span></>
 );
 
 const list = (n) => Array.from({ length: n }, (_, i) => i);
@@ -47,7 +47,7 @@ const HomePage = () => {
 
   return (
     <main id="content" tabIndex={-1} className="home" ref={main}>
-<section className="hero"><div className="wrap"><h1>{HEADING}</h1><p>Wrkmatic is a business automation agency. We connect the tools your team already uses, so work gets done without anyone chasing it.</p><div className="cta"><a className="btn" href="/contact">Book a call <Chevron /></a><a className="txt" href="#services">See our services</a></div>
+<section className="hero"><div className="wrap"><h1>{HEADING}</h1><p>Wrkmatic connects the tools your team already uses, so work gets done without anyone chasing it.</p><div className="cta"><a className="btn" href="/contact">Book a call <Chevron /></a><a className="txt" href="#services">See our services</a></div>
  <div className="mach" id="mach" aria-hidden="true">
   <span className="pill in glass" data-c="#25d366" style={{ '--r': '0' }}><Icon name="whatsapp" /><b>WhatsApp</b></span><span className="pill in glass" data-c="#ea4335" style={{ '--r': '1' }}><Icon name="gmail" /><b>Gmail</b></span><span className="pill in glass" data-c="#ff7a59" style={{ '--r': '2' }}><Icon name="hubspot" /><b>HubSpot</b></span><span className="pill in glass" data-c="#4285f4" style={{ '--r': '3' }}><Icon name="calendar" /><b>Calendar</b></span><span className="pill in glass" data-c="#635bff" style={{ '--r': '4' }}><Icon name="stripe" /><b>Stripe</b></span>
   <span className="pill out glass" style={{ '--r': '0', '--c': 'var(--c4)' }}><Icon name="chat" /><b>AI agents</b></span><span className="pill out glass" style={{ '--r': '1', '--c': 'var(--c3)' }}><Icon name="person" /><b>CRM</b></span><span className="pill out glass" style={{ '--r': '2', '--c': 'var(--c2)' }}><Icon name="bars" /><b>Dashboards</b></span><span className="pill out glass" style={{ '--r': '3', '--c': 'var(--c1)' }}><Icon name="grid" /><b>Custom apps</b></span><span className="pill out glass" style={{ '--r': '4', '--c': 'var(--c0)' }}><Icon name="flow" /><b>Workflows</b></span>

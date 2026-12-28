@@ -33,6 +33,7 @@ const ROUTES = [
   ...articles.map((a) => a.path),
   ...(published.posts.length ? ['/blog'] : []),
   ...PREVIEWS,
+  '/404',
 ]
 
 /** What Google reads about a published page or post: the article, its breadcrumb, its questions. */
@@ -80,15 +81,31 @@ const text = (html) => decode(html.replace(/<!--[\s\S]*?-->/g, '').replace(/<[^>
 const attr = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')
 const clip = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`)
 
+// Google cuts a title at about 60 characters: a long one goes without the company's name.
+const withName = (t) => (t.length + 11 > 60 ? t : `${t} | Wrkmatic`)
+const dayOf = (list) => list.map((a) => a.publishedAt?.slice(0, 10)).filter(Boolean).sort().at(-1)
+/** When a page last changed, or nothing where we can't say: Google ignores a list that says "today" every time. */
+const changed = (route, article) =>
+  article ? dayOf([article]) : route === '/blog' ? dayOf(published.posts) : route === '/services' ? dayOf(published.pages) : undefined
+const ABOUT = {
+  '@id': `${SITE}/#organization`,
+  url: `${SITE}/`,
+  logo: OG_IMAGE,
+  email: 'hello@wrkmatic.com',
+  address: { '@type': 'PostalAddress', addressLocality: 'Manchester', addressCountry: 'GB' },
+}
+const WEBSITE = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Wrkmatic', url: `${SITE}/`, publisher: { '@id': ABOUT['@id'] } }
+
 const done = []
 for (const route of ROUTES) {
   const body = render(route)
   const article = articles.find((a) => a.path === route)
   const preview = PREVIEWS.includes(route)
+  const missing = route === '/404'
   const fix = published.fixes[route] ?? { schema: [] }
   const own = {
     ...meta[route],
-    ...(article ? { title: `${article.title} | Wrkmatic`, description: article.description } : {}),
+    ...(article ? { title: withName(article.title), description: article.description } : {}),
     ...(preview ? { title: 'SEO_PREVIEW_TITLE | Wrkmatic', description: 'SEO_PREVIEW_DESCRIPTION' } : {}),
     ...(fix.title ? { title: fix.title } : {}),
     ...(fix.description ? { description: fix.description } : {}),
@@ -98,8 +115,8 @@ for (const route of ROUTES) {
   const title = own.title ?? (h1 ? `${clip(text(h1[1]), 48)} | Wrkmatic` : 'Wrkmatic')
   const description = own.description ?? (firstP ? clip(text(firstP[1]), 155) : '')
   const url = `${SITE}${route === '/' ? '/' : route}`
-  const schema = [...(meta[route]?.schema ?? []), ...(article ? articleSchema(article, url) : []), ...fix.schema].map((o) =>
-    JSON.stringify(o).replace(/</g, '\\u003c'),
+  const schema = [...(meta[route]?.schema ?? []), ...(article ? articleSchema(article, url) : []), ...(route === '/' ? [WEBSITE] : []), ...fix.schema].map((o) =>
+    JSON.stringify(o['@type'] === 'Organization' ? { ...o, ...ABOUT } : o).replace(/</g, '\\u003c'),
   )
 
   let html = template
@@ -111,28 +128,26 @@ for (const route of ROUTES) {
     .replace(
       '</head>',
       [
-        `<link rel="canonical" href="${url}" />`,
-        `<meta property="og:url" content="${url}" />`,
+        ...(missing ? [] : [`<link rel="canonical" href="${url}" />`, `<meta property="og:url" content="${url}" />`]),
         `<meta property="og:image" content="${OG_IMAGE}" />`,
         `<meta name="twitter:card" content="summary_large_image" />`,
-        ...(preview ? ['<meta name="robots" content="noindex" />'] : []),
+        ...(preview || missing ? ['<meta name="robots" content="noindex" />'] : []),
         ...schema.map((s) => `<script type="application/ld+json">${s}</script>`),
         '</head>',
       ].join('\n    '),
     )
     .replace('<div id="root"></div>', `<div id="root">${body}</div>`)
 
-  const out = route === '/' ? join(ROOT, 'dist/index.html') : join(ROOT, 'dist', route.slice(1), 'index.html')
+  const out = route === '/' ? join(ROOT, 'dist/index.html') : missing ? join(ROOT, 'dist/404.html') : join(ROOT, 'dist', route.slice(1), 'index.html')
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, html)
-  if (!preview) done.push({ route, url, title, description, words: text(body).split(' ').length })
+  if (!preview && !missing) done.push({ route, changed: changed(route, article), url, title, description, words: text(body).split(' ').length })
 }
 
-const day = new Date().toISOString().slice(0, 10)
 writeFileSync(
   join(ROOT, 'dist/sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${done
-    .map((d) => `  <url>\n    <loc>${d.url}</loc>\n    <lastmod>${day}</lastmod>\n  </url>`)
+    .map((d) => `  <url>\n    <loc>${d.url}</loc>${d.changed ? `\n    <lastmod>${d.changed}</lastmod>` : ''}\n  </url>`)
     .join('\n')}\n</urlset>\n`,
 )
 
