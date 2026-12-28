@@ -1,6 +1,7 @@
 /**
  * What the Wrkmatic SEO team has published for this site, read once per build
- * and written to src/seo-published.json for the pages and the pre-render.
+ * and written to src/seo-published.json for the pre-render, and to
+ * src/seo-index.json (no article bodies) for the pages.
  *
  * Victor approves a fix, a page or a post in his app; the app marks it
  * published and this site's deploy hook rebuilds it. The build reads every
@@ -23,6 +24,8 @@ import { fileURLToPath } from 'node:url'
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..')
 const OUT = join(ROOT, 'src/seo-published.json')
+// The same without the articles' words: what the browser is given (src/seo.js).
+const INDEX = join(ROOT, 'src/seo-index.json')
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
 // Addresses the site already has: a page can't take them.
 const RESERVED = new Set(['services', 'demos', 'contact', 'blog', 'seo-preview', 'assets'])
@@ -221,6 +224,9 @@ async function read() {
 if (import.meta.url === `file://${process.argv[1]}`) {
   const published = await read()
   writeFileSync(OUT, `${JSON.stringify(published, null, 2)}\n`)
+  const brief = ({ kind, slug, path, title, description }) => ({ kind, slug, path, title, description })
+  const headings = Object.fromEntries(Object.entries(published.fixes).flatMap(([path, f]) => (f.h1 ? [[path, { h1: f.h1 }]] : [])))
+  writeFileSync(INDEX, `${JSON.stringify({ fixes: headings, pages: published.pages.map(brief), posts: published.posts.map(brief) }, null, 2)}\n`)
   const fixCount = Object.values(published.fixes).reduce(
     (n, f) => n + f.schema.length + ['title', 'description', 'h1'].filter((k) => f[k]).length,
     0,

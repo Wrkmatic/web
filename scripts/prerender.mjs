@@ -29,7 +29,6 @@ const PREVIEWS = ['/seo-preview/page', '/seo-preview/post']
 const ROUTES = [
   '/',
   '/services',
-  '/demos',
   '/contact',
   ...articles.map((a) => a.path),
   ...(published.posts.length ? ['/blog'] : []),

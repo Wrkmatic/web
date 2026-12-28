@@ -1,40 +1,32 @@
-import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { useEffect } from 'react';
+import { BrowserRouter, Route, Routes } from 'react-router-dom';
 
-import Navbar from './components/layout/Navbar';
-import Footer from './components/layout/Footer';
-
-import HomePage from './pages/HomePage';
-import ServicesPage from './pages/ServicesPage';
-import DemosPage from './pages/DemosPage';
-import ContactPage from './pages/ContactPage';
-import SeoPage from './pages/SeoPage';
+import Footer from './components/Footer';
+import Header from './components/Header';
 import BlogPage from './pages/BlogPage';
-
+import ContactPage from './pages/ContactPage';
+import HomePage from './pages/HomePage';
+import SeoPage from './pages/SeoPage';
+import ServicesPage from './pages/ServicesPage';
+import { startScroll } from './scroll';
 import { PREVIEW_ARTICLE, seoPages, seoPosts } from './seo';
 
-import './styles/globals.css';
+import './styles/site.css';
 
-function ScrollToTop() {
-  const { pathname } = useLocation();
-
-  useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behaviour: 'instant' }); // see note below
-  }, [pathname]);
-
-  return null;
-}
-
-/** The pages without their router: the browser wraps them in one, the pre-render in another. */
+/**
+ * The pages without their router: the browser wraps them in one, the
+ * pre-render in another. Links are plain ones: every page is already built as
+ * its own HTML, so going to it loads that page and nothing else.
+ */
 export function AppRoutes() {
+  useEffect(() => startScroll(), []);
+
   return (
     <>
-      <ScrollToTop />
-      <Navbar />
+      <Header />
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/services" element={<ServicesPage />} />
-        <Route path="/demos" element={<DemosPage />} />
         <Route path="/contact" element={<ContactPage />} />
         {/* What the SEO team published (src/seo.js), and the template its preview fills in. */}
         {seoPages.map((p) => (

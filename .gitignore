@@ -25,3 +25,4 @@ dist-ssr
 
 # Written at each build by scripts/seo-published.mjs
 src/seo-published.json
+src/seo-index.json

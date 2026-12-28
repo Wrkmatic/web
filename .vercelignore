@@ -1,0 +1,9 @@
+design-options*
+new-home*
+node_modules
+dist
+.claude
+.env*
+.DS_Store
+src/seo-published.json
+src/seo-index.json
