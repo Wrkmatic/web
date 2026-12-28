@@ -5,7 +5,7 @@
  * For each route: the page rendered to HTML (src/entry-server.jsx) inside the
  * built index.html, with its own title, description, canonical address,
  * social preview and structured data, written to dist/<route>/index.html.
- * Then sitemap.xml lists them. The browser takes the HTML over (main.jsx).
+ * Then sitemap.xml lists them, and llms.txt describes them for AI tools. The browser takes the HTML over (main.jsx).
  *
  * A page's title, description and structured data come, in this order, from
  * the SEO team's approved changes (src/seo-published.json, read at build by
@@ -125,7 +125,7 @@ for (const route of ROUTES) {
   const out = route === '/' ? join(ROOT, 'dist/index.html') : join(ROOT, 'dist', route.slice(1), 'index.html')
   mkdirSync(dirname(out), { recursive: true })
   writeFileSync(out, html)
-  if (!preview) done.push({ route, url, title, words: text(body).split(' ').length })
+  if (!preview) done.push({ route, url, title, description, words: text(body).split(' ').length })
 }
 
 const day = new Date().toISOString().slice(0, 10)
@@ -134,6 +134,28 @@ writeFileSync(
   `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${done
     .map((d) => `  <url>\n    <loc>${d.url}</loc>\n    <lastmod>${day}</lastmod>\n  </url>`)
     .join('\n')}\n</urlset>\n`,
+)
+
+// llms.txt: the site in plain words for AI tools (llmstxt.org), from the same list as the sitemap.
+const line = (d) => `- [${d.title.replace(/ \| Wrkmatic$/, '')}](${d.url}): ${d.description}`
+const list = (keep) => done.filter((d) => keep(d.route)).map(line).join('\n')
+const CORE = ['/', '/services', '/contact', '/blog']
+writeFileSync(
+  join(ROOT, 'dist/llms.txt'),
+  `# Wrkmatic
+
+> Wrkmatic is a business automation agency in Manchester, UK. We connect the tools a team already uses, and build custom CRMs, AI agents, workflow automation and dashboards around the way the business works.
+
+Work starts with a call: ${SITE}/contact or hello@wrkmatic.com.
+
+## Main pages
+
+${list((r) => CORE.includes(r))}
+
+## Services
+
+${list((r) => !CORE.includes(r) && !r.startsWith('/blog/'))}
+${published.posts.length ? `\n## Guides\n\n${list((r) => r.startsWith('/blog/'))}\n` : ''}`,
 )
 rmSync(join(ROOT, 'dist-server'), { recursive: true, force: true })
 for (const d of done) console.log(`pre-rendered ${d.route.padEnd(10)} ${String(d.words).padStart(5)} words  ${d.title}`)

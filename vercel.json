@@ -19,10 +19,6 @@
   ],
   "rewrites": [
     {
-      "source": "/llms.txt",
-      "destination": "https://auth.wryko.com/functions/v1/public-seo/wrkmatic/llms.txt"
-    },
-    {
       "source": "/services",
       "destination": "/services/index.html"
     },
